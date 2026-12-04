@@ -1,13 +1,9 @@
 <!doctype html>
-
-
 <html lang="en">
 <head>
-  
-  
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Shubham Shinde: scientific computing, research software and machine learning.">
+  <meta name="description" content="Shubham Shinde: scientific computing, research software and machine learning. MSc Scientific Computing with Data Science, University of Bristol.">
   <title>Shubham Shinde</title>
   <style>
     :root { color-scheme: light; --ink:#222; --muted:#666; --line:#e5e5e5; --link:#176b55; }
@@ -34,7 +30,7 @@
 <body>
   <header id="top">
     <h1>Shubham Shinde</h1>
-    <p class="subtitle">Scientific Computing · Research Software · Machine Learning</p>
+    <p class="subtitle">Scientific Computing · Research Software · Machine Learning · Bristol, UK</p>
     <nav aria-label="Main navigation">
       <a href="#about">About</a><a href="#research">Research</a><a href="#open-source">Open source</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#education">Education</a><a href="#contact">Contact</a>
     </nav>
@@ -43,68 +39,102 @@
   <main>
     <section id="about">
       <h2>About</h2>
-      <p>I recently completed an MSc in Scientific Computing with Data Science at the University of Bristol. I trained as a mechanical engineer, worked on machine learning in industry, and moved into scientific computing, where I found the problem I most enjoy working on: methods that give wrong answers that look right.</p>
+      <p>I recently completed an MSc in Scientific Computing with Data Science at the University of Bristol, with Distinction. I trained as a mechanical engineer, worked on machine learning and data engineering in industry, and moved into scientific computing, where I found the problem I most enjoy working on: methods that give wrong answers that look right.</p>
+      <p>My MSc research traced a rare, silent failure in the kinisi diffusion library to its numerical cause, and the check I designed to catch it is now part of kinisi. I wrote the core of qens, a Bayesian analysis package for neutron scattering data, with ISIS Neutron and Muon Source, and I have had fixes merged into Astropy, Scikit-HEP Uproot and TIGRE.</p>
       <p>My interests are uncertainty-aware and probabilistic methods for scientific data, research software for experimental facilities, numerical methods and machine learning for science. I like building tools that other scientists can trust and use without reading the source code first.</p>
     </section>
 
     <section id="research">
       <h2>Research</h2>
       <h3>A rare silent failure in Bayesian diffusion analysis</h3>
-      <p class="muted">MSc dissertation · University of Bristol · supervised by Dr Andrew McCluskey · 2026</p>
-      <p><a href="https://github.com/kinisi-dev/kinisi" target="_blank" rel="noopener">kinisi</a> is an open-source Python library that estimates how fast atoms and ions move by fitting the mean squared displacement from molecular dynamics. The fit needs the inverse of a covariance matrix that is itself estimated from the trajectory, and very occasionally it returned a diffusion coefficient wrong by up to three orders of magnitude, with no warning.</p>
+      <p class="muted">MSc dissertation (86%) · University of Bristol · supervised by Dr Andrew McCluskey · 2026</p>
+      <p><a href="https://github.com/kinisi-dev/kinisi" target="_blank" rel="noopener">kinisi</a> is an open-source Python library that estimates how fast atoms and ions move by fitting the mean squared displacement from molecular dynamics. The fit is weighted by the inverse of a covariance matrix that is itself estimated from the trajectory, and very occasionally it returned a diffusion coefficient wrong by up to three orders of magnitude, with no warning and a narrow uncertainty.</p>
       <ul>
         <li>Ran 64,000 random-walk fits with a known answer; 14 failed, each reproducible from its seed.</li>
-        <li>Showed the cause is sampling noise in the long-lag variances: more particles (64 to 16,384) cut non-positive-definite covariance matrices from 90.5% to 0.5%.</li>
-        <li>Found that standard diagnostics such as the condition number cannot reliably detect the failures, but that the direction of the instability matters.</li>
-        <li>Developed an independent check, comparing the Bayesian estimate with an ordinary least squares slope, that flags all 13 covariance-driven failures at a 1.5% false-alarm rate.</li>
+        <li>Showed the cause is sampling noise in the long-lag variances, which makes the covariance matrix indefinite: more particles (64 to 16,384) cut non-positive-definite matrices from 90.5% to 0.5%.</li>
+        <li>Rebuilt the matrix the library uses and, with eigenvector-swap experiments against healthy controls, traced each failure to a single corrupted direction of the matrix.</li>
+        <li>Found that the condition number and four other standard matrix diagnostics cannot separate the failures from healthy fits.</li>
+        <li>Compared eigenvalue floors with variance-level shrinkage, checking that the repairs did not distort uncertainty intervals on 1,000 healthy fits.</li>
+        <li>Developed an independent check, comparing the Bayesian estimate with the ordinary least squares slope kinisi already computes, that flags all 13 covariance-driven failures at a 1.5% false-alarm rate. It was merged into kinisi in September 2026 (<a href="https://github.com/kinisi-dev/kinisi/pull/222" target="_blank" rel="noopener">pull request #222</a>).</li>
       </ul>
-      <p>Presented at RSECon26. A pull request to kinisi is open and a paper is in preparation. <a href="https://github.com/ShubhamX57/kappa-kinisi" target="_blank" rel="noopener">Code</a></p>
+      <p>Presented as a lightning talk at RSECon26. I am continuing the work on the current kinisi release, and a paper with Dr McCluskey is in preparation. <a href="https://github.com/ShubhamX57/kappa-kinisi" target="_blank" rel="noopener">Code and research log</a></p>
 
       <h3>qens: Bayesian analysis of neutron scattering data</h3>
-      <p class="muted">With ISIS Neutron and Muon Source · supervised by Gøran Nilsen and Dr Andrew McCluskey · 2025–2026</p>
-      <p>Quasi-elastic neutron scattering shows how atoms and molecules move inside materials, but its data is usually fitted one slice at a time. qens reads ISIS NXSPE files and fits physical models across all momentum transfers at once, using MCMC with convergence checks so every result comes with an uncertainty, behind a simple interface for facility users.</p>
+      <p class="muted">With ISIS Neutron and Muon Source · supervised by Gøran Nilsen and Dr Andrew McCluskey · 2026, six months</p>
+      <p>Quasi-elastic neutron scattering shows how atoms and molecules move inside materials, but its data is usually fitted one momentum-transfer slice at a time. I wrote the core of qens, a Python library that reads ISIS NXSPE files and fits physical models across all momentum transfers at once.</p>
+      <ul>
+        <li>Models for translational diffusion (Fickian, Chudley–Elliott, Singwi–Sjölander) and isotropic or anisotropic rotation, with the Debye–Waller factor and the measured instrument resolution.</li>
+        <li>A joint likelihood across all Q values, with amplitudes solved by non-negative least squares in each bin, MAP fitting and MCMC sampling with convergence checks (R-hat and autocorrelation time), so every result comes with an uncertainty.</li>
+        <li>A model registry, so users can add their own physical models without changing core code, and documentation on Read the Docs. A teammate built the interactive notebook on top of the library.</li>
+      </ul>
       <p><a href="https://github.com/ShubhamX57/QENS" target="_blank" rel="noopener">GitHub repository</a> · <a href="https://qens.readthedocs.io" target="_blank" rel="noopener">Documentation</a></p>
     </section>
 
     <section id="open-source">
       <h2>Open-source contributions</h2>
+      <p>All of these were merged after public review by the project maintainers.</p>
+
+      <h3>kinisi: diffusion from molecular dynamics</h3>
+      <p class="muted">Pull request #222 · merged September 2026</p>
+      <p>Added the consistency check from my dissertation to kinisi's Bayesian regression, with tests. It reuses a least-squares slope the code already computed and then discarded, so it costs nothing extra, and it warns rather than stops. <a href="https://github.com/kinisi-dev/kinisi/pull/222" target="_blank" rel="noopener">View pull request</a></p>
+
+      <h3>Scikit-HEP Uproot: reading CERN ROOT files in Python</h3>
+      <p class="muted">Pull request #1772 · merged October 2026</p>
+      <p>Fixed a bug where a non-positive step size made data iteration silently return no events, which could leave a physics analysis with an empty dataset and no error. Replaced scattered checks with one shared validation helper across five modules and added 50 regression tests, revised through maintainer review. <a href="https://github.com/scikit-hep/uproot5/pull/1772" target="_blank" rel="noopener">View pull request</a></p>
+
+      <h3>Astropy: the core Python library for astronomy</h3>
+      <p class="muted">Pull request #20671 · merged October 2026 for the v8.1 release</p>
+      <p>While building phasecover, found that <code>astropy.stats.fold_intervals</code> lost a full cycle of exposure when an observing window ended exactly on a period boundary. Fixed it and added regression tests, extended with the module maintainer during review. <a href="https://github.com/astropy/astropy/pull/20671" target="_blank" rel="noopener">View pull request</a></p>
+
       <h3>TIGRE: tomographic reconstruction toolbox</h3>
       <p class="muted">Pull request #796 · merged October 2026</p>
       <p>Found that the Python image-quality metric (UQI) divided the variances by N but the covariance by N−1, which inflated every score and let it exceed its theoretical maximum of 1. Confirmed the bug against the MATLAB reference implementation and submitted a two-line fix. <a href="https://github.com/CERN/TIGRE/pull/796" target="_blank" rel="noopener">View pull request</a></p>
 
-      <h3>Scikit-HEP Uproot: reading CERN ROOT files in Python</h3>
-      <p class="muted">Pull request #1772 · merged October 2026</p>
-      <p>Fixed a bug where a non-positive step size made data iteration silently return no events. Added one shared validation helper across five modules and 50 regression tests, revised through maintainer review. <a href="https://github.com/scikit-hep/uproot5/pull/1772" target="_blank" rel="noopener">View pull request</a></p>
+      <p class="muted">I am also a member of the pyOpenSci volunteer reviewer community for scientific Python packages.</p>
     </section>
 
     <section id="projects">
       <h2>Projects</h2>
       <h3>phasecover: periodicity searches in gappy telescope data</h3>
-      <p>Telescopes in low Earth orbit lose sight of their target every orbit, so standard tests can "detect" the observing pattern instead of the source. phasecover tests photon events against what an unmodulated source should produce under the real observing windows, cutting false detections from 100% to 0% in Monte Carlo tests while still finding a weak 3% signal. Built on Astropy, with FITS reading, a command-line tool and 19 tests.</p>
+      <p>Telescopes in low Earth orbit lose sight of their target every orbit, so standard tests can "detect" the observing pattern instead of the source. phasecover tests photon events against what an unmodulated source should produce under the real observing windows. In 200 simulated observations with no signal, false detections fell from 100% to 0%, while a weak 3% signal was still found. Built on Astropy, with FITS reading, a command-line tool and 19 tests.</p>
       <p><a href="https://github.com/ShubhamX57/phasecover" target="_blank" rel="noopener">GitHub repository</a></p>
 
       <h3>nxcat: catalogue for neutron and X-ray data</h3>
-      <p>Ingests NeXus/HDF5 experiment files into PostgreSQL with metadata validation, with a FastAPI search API and a React web app. In its plain-English search, a language model may only propose a filter, which is validated and confirmed by the user before it runs. 98.5% backend test coverage and a one-command Docker setup.</p>
+      <p>Ingests NeXus/HDF5 experiment files into PostgreSQL with metadata validation, skipping and logging bad files, and serves them through a FastAPI search API (filters, paging, facets) and a React and TypeScript web app. In its plain-English search, a language model may only propose a filter, which is validated and confirmed by the user before it runs: on the evaluation set, 16 of 20 filters were exact, all 5 out-of-scope questions were rejected and no invalid filter ran. It can also run a qens analysis and store the result with its provenance. 98.5% backend test coverage, strict type checking in CI, four design decision records and a one-command Docker setup.</p>
       <p><a href="https://github.com/ShubhamX57/nxcat" target="_blank" rel="noopener">GitHub repository</a></p>
 
       <h3>Accelerated liquid-crystal simulation</h3>
-      <p>Took a Lebwohl–Lasher Monte Carlo simulation through several implementations, from pure Python and NumPy to Numba, Cython, OpenMP and hybrid MPI, with tests to check that every optimisation preserved the model's behaviour.</p>
-      <p><a href="https://github.com/ShubhamX57/LebwohlLasher-Accelerated" target="_blank" rel="noopener">GitHub repository</a></p>
+      <p>Took a Lebwohl–Lasher Monte Carlo simulation through seven implementations, from pure Python and NumPy to Numba, Cython, OpenMP and hybrid MPI, using checkerboard updates for OpenMP and halo exchange between processes for MPI. Tests check that every optimisation preserves the model's behaviour. At lattice size 500, MPI with Cython ran in 3.7 s against 17.0 s for NumPy, 4.7 times faster.</p>
+      <p><a href="https://github.com/ShubhamX57/LebwohlLasher-Accelerated" target="_blank" rel="noopener">GitHub repository</a> · <a href="https://ll-dashboard-delta.vercel.app/" target="_blank" rel="noopener">Benchmark dashboard</a></p>
+
+      <h3>XBT-Uncertainty: historical ocean temperature records</h3>
+      <p>A reproduction study following Haddad et al. (2022) on 662,844 temperature profiles from the World Ocean Database. It infers missing probe types and tests whether the predicted probabilities can be trusted. Splitting test data by cruise instead of at random showed that a random split overstated the score (macro F1 0.830 against 0.645), and an ensemble of 50 trees gave well-calibrated probabilities where a single tree was overconfident. The uncertainty is then carried through to the corrected temperature profiles.</p>
+      <p><a href="https://github.com/ShubhamX57/xbt-uncertainty" target="_blank" rel="noopener">GitHub repository</a></p>
 
       <h3>Distributed Higgs analysis</h3>
-      <p>Scaled the ATLAS Open Data Higgs to four-lepton analysis across Docker workers coordinated through RabbitMQ, with retries, a dead-letter queue, checkpointing and Prometheus metrics, reproducing the reference result.</p>
+      <p>Scaled the ATLAS Open Data Higgs to four-lepton analysis across Docker workers coordinated through RabbitMQ, with retries, a dead-letter queue, checkpointing, structured logging and Prometheus metrics. It processes 40 data files and reproduces the reference 4.5 sigma result.</p>
       <p><a href="https://github.com/ShubhamX57/HZZ-Distributed-Computing" target="_blank" rel="noopener">GitHub repository</a></p>
 
       <h3>arxiv-rag: question answering over research papers</h3>
-      <p>A language model that may only answer from passages retrieved from 204 arXiv papers, with hybrid search, reranking and a check that every quoted citation matches its source. On 76 test questions, reranking raised MRR@10 from 0.80 to 0.96.</p>
+      <p>A language model that may only answer from passages retrieved from 204 arXiv papers, with hybrid keyword and vector search, reranking, query rewriting and a check that every quoted citation matches its source. On 76 test questions, reranking raised MRR@10 from 0.80 to 0.96, and the system refused all 10 questions it could not answer from the papers. The evaluation also records what did not help: one query-rewriting method made retrieval worse.</p>
       <p><a href="https://github.com/ShubhamX57/arxiv-rag" target="_blank" rel="noopener">GitHub repository</a></p>
+
+      <h3>scisolve: AI agent for scientific computing (in development)</h3>
+      <p>An agent that solves numerical problems by writing and running NumPy and SciPy code, and rejects any answer containing a number its own code did not produce. Every answer has to name the check it passed, and every run leaves a full record of the code and output. 139 tests on Python 3.10 to 3.13; runs against a live model are the next step.</p>
+      <p><a href="https://github.com/ShubhamX57/scisolve" target="_blank" rel="noopener">GitHub repository</a></p>
     </section>
 
     <section id="experience">
       <h2>Experience</h2>
       <h3>Data Scientist &amp; Project Engineer</h3>
       <p class="muted">ARDE, Pune (employed by Raj Security and Facility Management) · India · Jun 2024–Aug 2025</p>
-      <ul><li>Trained deep learning models in PyTorch on multiple GPUs for trajectory prediction, reducing prediction error by 42%.</li><li>Built a PySpark and SLURM pipeline loading over 20 GB of data a day into PostgreSQL, with schema validation and failure recovery.</li><li>Built FastAPI services used by several teams and supported them in production.</li></ul>
+      <ul>
+        <li>Trained deep learning models in PyTorch on multiple GPUs for elevation-angle and trajectory prediction. Multi-GPU training made each round of experiments over 80% faster, and the final ensemble reduced prediction error by 42% against the previous baseline.</li>
+        <li>Built a PySpark and SLURM pipeline loading over 20 GB of data a day into PostgreSQL, with schema validation, failure recovery and audit logging.</li>
+        <li>Built FastAPI services that fed React dashboards used by several teams, and supported them in production.</li>
+        <li>Measured projectile trajectories from video, frame by frame, with OpenCV, and validated the results against known measurements.</li>
+        <li>Worked on a research prototype that predicts the error and uncertainty of candidate flow models before they are run in a CFD solver, so fewer expensive solver runs are needed.</li>
+      </ul>
 
       <h3>Data Analyst</h3>
       <p class="muted">Shinde E-State and Construction (family business) · India · Jun 2023–May 2024</p>
@@ -116,26 +146,27 @@
 
       <h3>Machine Learning Research Engineer</h3>
       <p class="muted">Spartifical · Remote · Feb 2023–May 2023</p>
-      <p>Developed a CNN–Transformer image classifier for lunar terrain imagery (89.7% accuracy) and worked on building shadow detection in aerial images, published in JETIR.</p>
+      <p>Developed a CNN–Transformer image classifier for lunar terrain imagery (89.7% accuracy) and worked on building shadow detection in aerial images, published in JETIR. Made the work reproducible with Docker, DVC and continuous integration.</p>
 
       <h3>Design Engineer</h3>
-      <p class="muted">Gurudatta Enterprises · India · Nov 2020–May 2022</p>
-      <p>Inspected manufactured parts with gauges and a coordinate measuring machine, created engineering models and drawings, and automated test-bench data processing with Python.</p>
+      <p class="muted">Gurudatta Industries · India · Nov 2020–May 2022</p>
+      <p>Inspected manufactured parts with gauges and a coordinate measuring machine, created engineering models and drawings, and wrote Python tools that automated test-bench logging and reporting across more than 200 test cycles, cutting post-processing time by about 60%.</p>
     </section>
 
     <section id="skills">
       <h2>Skills</h2>
-      <p><strong>Programming:</strong> Python, SQL, Bash, MATLAB, JavaScript/TypeScript</p>
-      <p><strong>Scientific computing:</strong> NumPy, SciPy, Astropy, MDAnalysis, HDF5/NeXus, FITS, Monte Carlo methods, Bayesian inference (MCMC), uncertainty quantification</p>
-      <p><strong>Machine learning:</strong> PyTorch, scikit-learn, XGBoost, computer vision, retrieval-augmented generation</p>
-      <p><strong>Tools:</strong> Git, pytest, Docker, FastAPI, PostgreSQL, SLURM, MPI, OpenMP, Numba, Cython, RabbitMQ</p>
+      <p><strong>Programming:</strong> Python, SQL, Bash, TypeScript/JavaScript, Cython, C++ with OpenMP, MATLAB, R</p>
+      <p><strong>Scientific computing:</strong> NumPy, SciPy, pandas, Astropy, emcee, MDAnalysis, HDF5/NeXus, FITS, CERN ROOT, Bayesian inference (MCMC), numerical linear algebra, Monte Carlo methods, uncertainty quantification</p>
+      <p><strong>High performance computing:</strong> Numba, Cython, OpenMP, MPI, SLURM</p>
+      <p><strong>Machine learning:</strong> PyTorch, scikit-learn, XGBoost, computer vision (YOLOv8, OpenCV), model calibration, retrieval-augmented generation</p>
+      <p><strong>Software and data engineering:</strong> Git and GitHub, pytest, GitHub Actions, Docker, FastAPI, PostgreSQL, React, RabbitMQ, PySpark, Sphinx and Read the Docs</p>
     </section>
 
     <section id="education">
       <h2>Education</h2>
-      <h3>MSc Scientific Computing with Data Science</h3>
+      <h3>MSc Scientific Computing with Data Science, Distinction</h3>
       <p class="muted">University of Bristol, UK · 2025–2026</p>
-      <p>Dissertation: "An Investigation into a Rare Silent Failure in Bayesian Mean Squared Displacement Analysis".</p>
+      <p>Dissertation (86%): "An Investigation into a Rare Silent Failure in Bayesian Mean Squared Displacement Analysis". Supported by the SARTHI Maharashtra Government Foreign Scholarship. Elected Student Academic Representative.</p>
 
       <h3>Postgraduate Diploma in Data Science &amp; AI</h3>
       <p class="muted">Savitribai Phule Pune University · 2022–2023 · Grade A+</p>
@@ -143,7 +174,6 @@
 
       <h3>BE Mechanical Engineering</h3>
       <p class="muted">Savitribai Phule Pune University · 2017–2020</p>
-      <p>Capstone project on wind-turbine blade optimisation using CFD.</p>
     </section>
 
     <section id="publications">
@@ -155,7 +185,7 @@
 
     <section id="contact">
       <h2>Contact</h2>
-      <p>Email is the best way to reach me.</p>
+      <p>Email is the best way to reach me. I am open to research software, scientific computing and data science roles.</p>
       <div class="links"><a href="mailto:shubham.edu.ms@gmail.com">Email</a><a href="https://github.com/ShubhamX57" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/shubhams6" target="_blank" rel="noopener">LinkedIn</a><a href="cv.pdf">CV</a></div>
     </section>
   </main>
